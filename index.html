@@ -124,7 +124,7 @@
 		const today = Date.now();
 		const begin = new Date('2026-12-01')
 		const elapsedTime = today - begin;
-		const decemberDay = Math.ceil(elapsedTime / 1000 / 60 / 60 / 24) + 1;
+		const decemberDay = Math.ceil(elapsedTime / 1000 / 60 / 60 / 24);
 
 		if (decemberDay >= 1 && decemberDay <= 24) {
 			let doorToday = document.getElementById('day' + decemberDay);
