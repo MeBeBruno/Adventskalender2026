@@ -2,116 +2,293 @@
 <html lang='de'>
 <head>
 	<meta charset='UTF-8'>
-	<meta name='viewport' content='width=device-width, initial-scale=1.0'>
+	<meta name='viewport' content='width=device-width, initial-scale=1.0, viewport-fit=cover'>
 	<title>5. Dezember</title>
 	<style>
+		:root {
+			--bg: hsl(93, 48%, 62%);
+			--accent: hsl(93, 35%, 40%);
+			--accent-dark: hsl(93, 38%, 30%);
+			--cell: 24px;
+			--gap: 2px;
+			--input-scale: 0.8;
+		}
+
 		* {
 			margin: 0;
 			padding: 0;
 			box-sizing: border-box;
-			color: #fff;
-			font-family: fantasy;
+			-webkit-tap-highlight-color: transparent;
 		}
+
 		html, body {
-			min-height: 100vh;
 			width: 100%;
-			padding: 1rem;
+			height: 100dvh;
+			overflow: hidden;
+			overscroll-behavior: none;
+			background-color: var(--bg);
+			color: #fff;
+			font-family: ui-rounded, -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+		}
+
+		body {
+			display: flex;
+			justify-content: center;
+			padding-top: max(0.5rem, env(safe-area-inset-top));
+			padding-right: max(0.5rem, env(safe-area-inset-right));
+			padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+			padding-left: max(0.5rem, env(safe-area-inset-left));
+		}
+
+		#app {
+			width: 100%;
+			max-width: 428px;
+			height: 100%;
 			display: flex;
 			flex-direction: column;
+			gap: 0.5rem;
+			min-height: 0;
+		}
+
+		#aktiver-hinweis-bar {
+			flex-shrink: 0;
+			display: flex;
+			align-items: center;
+			gap: 0.5rem;
+			min-height: 3.1rem;
+			padding: 0.45rem 0.65rem;
+			border-radius: 10px;
+			background: rgba(0, 0, 0, 0.16);
+		}
+
+		#aktiver-hinweis-text {
+			flex: 1;
+			font-size: 0.85rem;
+			line-height: 1.25;
+			display: -webkit-box;
+			-webkit-line-clamp: 2;
+			-webkit-box-orient: vertical;
+			overflow: hidden;
+		}
+
+		#richtung-btn {
+			flex-shrink: 0;
+			padding: 0.35rem 0.55rem;
+			font-size: 0.8rem;
+			font-weight: 700;
+			border-radius: 8px;
+			background: var(--accent);
+			color: #fff;
+			border: none;
+			touch-action: manipulation;
+		}
+
+		#gitter-wrap {
+			flex-shrink: 0;
+			display: flex;
 			justify-content: center;
 			align-items: center;
-			gap: 1rem;
-			background-color: hsl(93, 48%, 62%);
+			width: 100%;
 		}
+
 		#gitter {
 			display: grid;
-			gap: 4px;
+			gap: var(--gap);
+			touch-action: manipulation;
 		}
+
 		.zelle {
 			position: relative;
-			width: 2.5rem;
-			height: 2.5rem;
+			width: var(--cell);
+			height: var(--cell);
+			overflow: hidden;
 		}
+
 		.zelle input {
-			width: 100%;
-			height: 100%;
+			position: absolute;
+			top: 0;
+			left: 0;
+			width: calc(var(--cell) / var(--input-scale));
+			height: calc(var(--cell) / var(--input-scale));
+			transform: scale(var(--input-scale));
+			transform-origin: 0 0;
+			font-size: 16px;
+			font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+			font-weight: 700;
 			text-align: center;
-			font-size: 1.3rem;
 			text-transform: uppercase;
-			border: 2px solid hsl(93, 35%, 40%);
-			border-radius: 4px;
+			line-height: 1;
+			padding: 4px 0 0 0;
+			border: 1.5px solid var(--accent);
+			border-radius: 5px;
 			background: #fff;
 			color: #222;
+			-webkit-appearance: none;
+			appearance: none;
+			caret-color: transparent;
 		}
+
+		.zelle input:focus {
+			outline: none;
+		}
+
+		.zelle input.aktiv-wort {
+			background: #fff7c2;
+		}
+
+		.zelle input.aktiv-zelle {
+			background: #ffe97a;
+			border-color: var(--accent-dark);
+			border-width: 2.5px;
+		}
+
 		.zelle input.richtig {
 			background: #d4f5c4;
 		}
+
 		.zelle input.falsch {
 			background: #f8c6c6;
 		}
+
 		.nummer {
 			position: absolute;
-			top: 2px;
-			left: 4px;
-			font-size: 0.65rem;
-			color: #555;
+			top: 1px;
+			left: 2px;
+			z-index: 2;
+			font-size: clamp(6px, calc(var(--cell) * 0.27), 9px);
+			line-height: 1;
+			font-weight: 700;
+			color: #444;
 			pointer-events: none;
-			font-family: sans-serif;
+			font-family: -apple-system, BlinkMacSystemFont, sans-serif;
 		}
+
 		#hinweise {
+			flex: 1;
+			min-height: 0;
+			overflow-y: auto;
+			-webkit-overflow-scrolling: touch;
+			background: rgba(0, 0, 0, 0.12);
+			border-radius: 12px;
+			padding: 0.65rem 0.75rem;
 			display: flex;
-			gap: 2rem;
+			flex-direction: column;
+			gap: 0.75rem;
 		}
+
+		#hinweise h2 {
+			font-size: 0.85rem;
+			text-transform: uppercase;
+			letter-spacing: 0.04em;
+			opacity: 0.9;
+			margin-bottom: 0.3rem;
+		}
+
 		#hinweise ul {
 			list-style: none;
-			margin-top: 0.3rem;
+			display: flex;
+			flex-direction: column;
+			gap: 0.25rem;
 		}
+
 		#hinweise li {
+			font-size: 0.86rem;
+			line-height: 1.3;
+			padding: 0.35rem 0.5rem;
+			border-radius: 8px;
 			cursor: pointer;
+			touch-action: manipulation;
 		}
-		#hinweise li:hover {
-			text-decoration: underline;
+
+		#hinweise li.aktiv-hinweis {
+			background: rgba(255, 255, 255, 0.22);
+			font-weight: 600;
 		}
-		button {
-			padding: 0.5rem 1.2rem;
+
+		#fusszeile {
+			flex-shrink: 0;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 0.75rem;
+		}
+
+		#pruefen {
+			padding: 0.65rem 1.3rem;
 			font-size: 1rem;
+			font-weight: 700;
 			border: none;
-			border-radius: 6px;
-			background: hsl(93, 35%, 40%);
+			border-radius: 10px;
+			background: var(--accent);
+			color: #fff;
 			cursor: pointer;
+			touch-action: manipulation;
+			-webkit-appearance: none;
+			appearance: none;
+		}
+
+		#pruefen:active {
+			background: var(--accent-dark);
+		}
+
+		#status {
+			flex: 1;
+			text-align: right;
+			font-size: 0.95rem;
+			font-weight: 700;
 		}
 	</style>
 </head>
 <body>
-	<div id='gitter'></div>
-
-	<div id='hinweise'>
-		<div>
-			<strong>Waagerecht</strong>
-			<ul id='waagerecht'></ul>
+	<div id='app'>
+		<div id='aktiver-hinweis-bar'>
+			<div id='aktiver-hinweis-text'>Tippe ein Feld oder einen Hinweis an</div>
+			<button id='richtung-btn' type='button' aria-label='Richtung wechseln'>↔</button>
 		</div>
-		<div>
-			<strong>Senkrecht</strong>
-			<ul id='senkrecht'></ul>
+
+		<div id='gitter-wrap'>
+			<div id='gitter'></div>
+		</div>
+
+		<div id='hinweise'>
+			<div>
+				<h2>Waagerecht</h2>
+				<ul id='waagerecht'></ul>
+			</div>
+			<div>
+				<h2>Senkrecht</h2>
+				<ul id='senkrecht'></ul>
+			</div>
+		</div>
+
+		<div id='fusszeile'>
+			<button id='pruefen' type='button'>Prüfen</button>
+			<p id='status'></p>
 		</div>
 	</div>
-
-	<button id='pruefen'>Prüfen</button>
-	<p id='status'></p>
 
 	<script>
 		// Nur hier Wörter und Hinweise eintragen
 		const eingabe = [
-			{ wort: 'NIKOLAUS', hinweis: 'Kommt am 6. Dezember' },
-			{ wort: 'WINTER',   hinweis: 'Kalte Jahreszeit' },
-			{ wort: 'TANNE',    hinweis: 'Typischer Weihnachtsbaum' },
-			{ wort: 'ENGEL',    hinweis: 'Himmlischer Bote' },
-			{ wort: 'KERZE',    hinweis: 'Spendet Licht am Adventskranz' },
-			{ wort: 'STERN',    hinweis: 'Leuchtet am Nachthimmel' }
+			{ wort: 'SANNI', hinweis: 'Dein Lieblings-Spitzname?' },
+			{ wort: 'VIER', hinweis: 'Mit so vielen I\'s schreibe ich deinen Spitznamen normalerweise' },
+			{ wort: 'KUGELMENSCH', hinweis: 'Philosophie-Unterricht: Wir beide, bevor wir getrennt wurden; Referenz: Bild in deinem Spind' },
+			{ wort: 'MISTELZWEIG', hinweis: 'Darunter wollten wir beide immer schonmal zur Weihnachtszeit stehen' },
+			{ wort: 'PUMPKIN', hinweis: 'So hätte ich dich am 23. September nennen sollen, habe es aber nicht getan' },
+			{ wort: 'PUPS', hinweis: 'Körperliche Gas, das mir immer gelegen kommt, um dich Spitznamen zu nennen' },
+			{ wort: 'BABY', hinweis: 'Haben wir (ich) bei unserem ersten Treffen in einem Baum versenkt; Unser…' },
+			{ wort: 'MÖNCHENGLADBACH', hinweis: 'Da war unser erstes Konert? In…' },
+			{ wort: 'MÖNCHENGLADBACH', hinweis: 'Die erste Band (nach Ecca Vandal und DeathbyRomy), die wir zusammen gesehen haben' },
+			{ wort: 'FINGER', hinweis: 'Daran sollte man nicht knabbern?' },
+			{ wort: 'NIKLAS', hinweis: 'Jan … Saxler' },
+			{ wort: 'PIPI', hinweis: 'Morgen- und Abend-…' },
+			{ wort: 'SAMMAANDBRUNO', hinweis: 'Unsere E-Mail Adresse? …@gmail.com' },
+			{ wort: 'PHOSPHORYLIERUNG', hinweis: 'Dein Lieblingswort' },
+			{ wort: 'SPRUDELWASSER', hinweis: 'Karbonisiertes Wasser ist ekelhaft! Alternative Bezeichnung dafür' },
 		];
 
-		function berechneLayout(liste) {
-			if (!liste.length) return [];
+		function baueLayout(liste, startRichtung) {
+			if (!liste.length) return { woerter: [], breite: 0, hoehe: 0 };
 
 			const sortiert = liste
 				.map(e => ({ wort: e.wort.trim().toUpperCase(), hinweis: e.hinweis }))
@@ -171,7 +348,7 @@
 				};
 			}
 
-			eintragen(sortiert[0], 0, 0, 'w');
+			eintragen(sortiert[0], 0, 0, startRichtung);
 			let offen = sortiert.slice(1);
 			let fortschritt = true;
 
@@ -195,9 +372,11 @@
 
 								const endX = x + (dir === 'w' ? eintrag.wort.length - 1 : 0);
 								const endY = y + (dir === 's' ? eintrag.wort.length - 1 : 0);
-								const flaeche = (Math.max(b.maxX, endX) - Math.min(b.minX, x) + 1)
-								              * (Math.max(b.maxY, endY) - Math.min(b.minY, y) + 1);
-								const punkte = kreuzungen * 1000 - flaeche;
+								const breite = Math.max(b.maxX, endX) - Math.min(b.minX, x) + 1;
+								const hoehe = Math.max(b.maxY, endY) - Math.min(b.minY, y) + 1;
+								const flaeche = breite * hoehe;
+								const breitenStrafe = Math.max(0, breite - 14) * 120;
+								const punkte = kreuzungen * 1000 - flaeche - breitenStrafe;
 
 								if (!beste || punkte > beste.punkte) {
 									beste = { x, y, dir, punkte };
@@ -221,10 +400,22 @@
 				eintragen(eintrag, b.minX, b.maxY + 2, 'w');
 			}
 
-			const { minX, minY } = grenzen();
-			return platziert
-				.map(w => ({ ...w, x: w.x - minX, y: w.y - minY }))
-				.sort((a, b) => a.y - b.y || a.x - b.x);
+			const { minX, maxX, minY, maxY } = grenzen();
+			return {
+				woerter: platziert
+					.map(w => ({ ...w, x: w.x - minX, y: w.y - minY }))
+					.sort((a, b) => a.y - b.y || a.x - b.x),
+				breite: maxX - minX + 1,
+				hoehe: maxY - minY + 1
+			};
+		}
+
+		function berechneLayout(liste) {
+			const kandidatS = baueLayout(liste, 's');
+			const kandidatW = baueLayout(liste, 'w');
+			const zelleS = Math.min(404 / kandidatS.breite, 380 / kandidatS.hoehe);
+			const zelleW = Math.min(404 / kandidatW.breite, 380 / kandidatW.hoehe);
+			return (zelleS >= zelleW ? kandidatS : kandidatW).woerter;
 		}
 
 		const woerter = berechneLayout(eingabe);
@@ -239,7 +430,9 @@
 				const y = eintrag.richtung === 's' ? eintrag.y + i : eintrag.y;
 				const key = `${x},${y}`;
 
-				if (!felder[key]) felder[key] = { x, y, loesung: buchstabe };
+				if (!felder[key]) felder[key] = { x, y, loesung: buchstabe, woerter: {} };
+				felder[key].woerter[eintrag.richtung] = eintrag;
+
 				if (i === 0) {
 					if (!felder[key].nummer) felder[key].nummer = nummer++;
 					eintrag.nummer = felder[key].nummer;
@@ -250,12 +443,70 @@
 			});
 		});
 
+		const spalten = maxX + 1;
+		const zeilen = maxY + 1;
 		const gitter = document.getElementById('gitter');
 		const status = document.getElementById('status');
-		gitter.style.gridTemplateColumns = `repeat(${maxX + 1}, 2.5rem)`;
+		const aktiverHinweisText = document.getElementById('aktiver-hinweis-text');
+		const richtungBtn = document.getElementById('richtung-btn');
+
+		let letzteBreite = 0;
+		function aktualisiereGitterGroesse() {
+			const viewportBreite = window.innerWidth;
+			if (viewportBreite === letzteBreite) return;
+			letzteBreite = viewportBreite;
+
+			const gap = 2;
+			const maxGitterBreite = Math.min(viewportBreite, 428) - 18;
+			const maxGitterHoehe = Math.min(410, Math.floor(window.innerHeight * 0.45));
+			const zelleBreite = Math.floor((maxGitterBreite - (spalten - 1) * gap) / spalten);
+			const zelleHoehe = Math.floor((maxGitterHoehe - (zeilen - 1) * gap) / zeilen);
+			const zelleGroesse = Math.max(18, Math.min(34, zelleBreite, zelleHoehe));
+			const inputScale = Math.min(1, Number((zelleGroesse / 28).toFixed(3)));
+
+			document.documentElement.style.setProperty('--cell', `${zelleGroesse}px`);
+			document.documentElement.style.setProperty('--gap', `${gap}px`);
+			document.documentElement.style.setProperty('--input-scale', inputScale);
+			gitter.style.gridTemplateColumns = `repeat(${spalten}, var(--cell))`;
+		}
+
+		aktualisiereGitterGroesse();
+		window.addEventListener('resize', aktualisiereGitterGroesse);
 
 		const inputs = {};
+		const hinweisItems = new Map();
 		let richtung = 'w';
+		let aktiverKey = null;
+
+		function aktualisiereMarkierung() {
+			Object.values(inputs).forEach(inp => inp.classList.remove('aktiv-wort', 'aktiv-zelle'));
+			hinweisItems.forEach(li => li.classList.remove('aktiv-hinweis'));
+			richtungBtn.textContent = richtung === 'w' ? '↔' : '↕';
+
+			if (!aktiverKey || !felder[aktiverKey]) return;
+			const feld = felder[aktiverKey];
+			const aktivesWort = feld.woerter[richtung] || feld.woerter.w || feld.woerter.s;
+			if (!aktivesWort) return;
+
+			richtung = aktivesWort.richtung;
+			richtungBtn.textContent = richtung === 'w' ? '↔' : '↕';
+
+			for (let i = 0; i < aktivesWort.wort.length; i++) {
+				const wx = aktivesWort.richtung === 'w' ? aktivesWort.x + i : aktivesWort.x;
+				const wy = aktivesWort.richtung === 's' ? aktivesWort.y + i : aktivesWort.y;
+				inputs[`${wx},${wy}`]?.classList.add('aktiv-wort');
+			}
+
+			inputs[aktiverKey].classList.add('aktiv-zelle');
+			const dirLabel = aktivesWort.richtung === 'w' ? 'W' : 'S';
+			aktiverHinweisText.textContent = `${aktivesWort.nummer}${dirLabel}: ${aktivesWort.hinweis}`;
+
+			const li = hinweisItems.get(aktivesWort);
+			if (li) {
+				li.classList.add('aktiv-hinweis');
+				li.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+			}
+		}
 
 		for (let y = 0; y <= maxY; y++) {
 			for (let x = 0; x <= maxX; x++) {
@@ -273,16 +524,49 @@
 					}
 
 					const input = document.createElement('input');
-					input.maxLength = 1;
+					input.type = 'text';
+					input.autocomplete = 'off';
+					input.autocorrect = 'off';
+					input.autocapitalize = 'characters';
+					input.spellcheck = false;
+					input.enterKeyHint = 'next';
 					input.dataset.loesung = feld.loesung;
+					input.dataset.prev = '';
 
-					input.addEventListener('focus', () => input.select());
+					input.addEventListener('pointerdown', () => {
+						if (aktiverKey === key && feld.woerter.w && feld.woerter.s) {
+							richtung = richtung === 'w' ? 's' : 'w';
+							aktualisiereMarkierung();
+						}
+					});
+
+					input.addEventListener('focus', () => {
+						aktiverKey = key;
+						if (!feld.woerter[richtung]) {
+							richtung = feld.woerter.w ? 'w' : 's';
+						}
+						aktualisiereMarkierung();
+					});
+
 					input.addEventListener('input', () => {
-						input.value = input.value.replace(/[^a-zA-ZäöüÄÖÜ]/g, '').toUpperCase();
+						const sauber = input.value.replace(/[^a-zA-ZäöüÄÖÜ]/g, '').toUpperCase();
+						const vorher = input.dataset.prev || '';
+						let neu = '';
+
+						if (sauber.length === 1) {
+							neu = sauber;
+						} else if (sauber.length > 1) {
+							neu = sauber[0] === vorher ? sauber[sauber.length - 1] : sauber[0];
+						}
+
+						input.value = neu;
+						input.dataset.prev = neu;
 						input.classList.remove('richtig', 'falsch');
-						if (input.value) weiterSpringen(x, y);
+
+						if (neu) weiterSpringen(x, y);
 						pruefeGeloest();
 					});
+
 					input.addEventListener('keydown', e => navigiere(e, x, y));
 
 					zelle.appendChild(input);
@@ -298,9 +582,32 @@
 			li.textContent = `${eintrag.nummer}. ${eintrag.hinweis}`;
 			li.addEventListener('click', () => {
 				richtung = eintrag.richtung;
-				inputs[`${eintrag.x},${eintrag.y}`].focus();
+				let zielKey = `${eintrag.x},${eintrag.y}`;
+				for (let i = 0; i < eintrag.wort.length; i++) {
+					const wx = eintrag.richtung === 'w' ? eintrag.x + i : eintrag.x;
+					const wy = eintrag.richtung === 's' ? eintrag.y + i : eintrag.y;
+					const k = `${wx},${wy}`;
+					if (!inputs[k].value) {
+						zielKey = k;
+						break;
+					}
+				}
+				aktiverKey = zielKey;
+				inputs[zielKey].focus();
+				aktualisiereMarkierung();
 			});
+			hinweisItems.set(eintrag, li);
 			document.getElementById(eintrag.richtung === 'w' ? 'waagerecht' : 'senkrecht').appendChild(li);
+		});
+
+		richtungBtn.addEventListener('click', () => {
+			if (!aktiverKey || !felder[aktiverKey]) return;
+			const feld = felder[aktiverKey];
+			if (feld.woerter.w && feld.woerter.s) {
+				richtung = richtung === 'w' ? 's' : 'w';
+				aktualisiereMarkierung();
+			}
+			inputs[aktiverKey].focus();
 		});
 
 		function weiterSpringen(x, y) {
@@ -309,14 +616,15 @@
 
 			if (richtung === 'w' && rechts) rechts.focus();
 			else if (richtung === 's' && unten) unten.focus();
-			else if (rechts) { richtung = 'w'; rechts.focus(); }
-			else if (unten) { richtung = 's'; unten.focus(); }
 		}
 
 		function navigiere(e, x, y) {
 			if (e.key === 'Backspace' && !e.target.value) {
 				const zurueck = inputs[richtung === 'w' ? `${x - 1},${y}` : `${x},${y - 1}`];
-				if (zurueck) zurueck.focus();
+				if (zurueck) {
+					e.preventDefault();
+					zurueck.focus();
+				}
 				return;
 			}
 			const schritte = {
