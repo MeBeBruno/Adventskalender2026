@@ -200,12 +200,6 @@ button {
 	gap: var(--space-sm);
 }
 
-.day-page--locked {
-	height: 100dvh;
-	overflow: hidden;
-	overscroll-behavior: none;
-}
-
 .day-content {
 	flex: 1;
 	min-height: 0;
